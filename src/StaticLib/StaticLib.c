@@ -5,6 +5,19 @@
 #include "../include/lib_func.h"
 
 
+// ポインタを次に進め、memory_end に達したら memory_begin に戻す
+int* next_pointer(QUEUE* q, int* ptr)
+{
+	// ptr をインクリメント (次に進める)
+	ptr++;
+
+	// memory_end に達したら memory_begin に戻す
+	if (ptr == q->memory_end) {
+		return q->memory_begin;
+	}
+	return ptr;
+}
+
 // mem_size の容量でキュー用のメモリを確保する
 void initialize(QUEUE* q, size_t mem_size)
 {
@@ -33,41 +46,108 @@ void finalize(QUEUE* q)
 
 // valの値をキューに入れる。実行の成否を返す
 bool enqueue(QUEUE* q, int val)
+
 {
-	// ToDo: valのデータをキューに追加します
-	// 上手くいかない場合にはfalseを返します
-	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
+	if (q == NULL) return false;
 
-	return false;
+	// 次の tail の位置を計算
+	int* next_tail = next_pointer(q, q->tail);
+
+	// 満杯チェック: 次の tail が head に追いつくか？ (一つ空きを残す方式)
+	if (next_tail == q->head) {
+		return false; // 満杯
+	}
+
+	// データを現在の tail 位置に書き込む
+	*(q->tail) = val;
+
+	// tail を更新
+	q->tail = next_tail;
+
+	return true;
 }
-
 
 // addrから始まるnum個の整数をキューに入れる。実行の成否を返す
 bool enqueue_array(QUEUE* q, int* addr, int num)
 {
-	// ToDo: addrからnum個のデータをキューに追加します
-	// 上手くいかない場合にはfalseを返します
-	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
+	if (q == NULL || addr == NULL || num <= 0) return false;
 
-	return false;
+	int queueable = countQueueableElements(q); // 最大格納可能数
+	int current_count = countQueuedElements(q); // 現在の要素数
+
+
+	if ((long long)current_count + num > queueable) {
+		return false;
+	}
+
+
+	for (int i = 0; i < num; i++)
+	{
+
+		*(q->tail) = addr[i];
+
+
+		q->tail = next_pointer(q, q->tail);
+
+
+	}
+
+	return true;
 }
 
 // キューから一つの要素を取り出す(不具合時は0を返す)
 int dequeue(QUEUE* q)
 {
-	// ToDo: 先頭のデータを返します
+	if (q == NULL) return 0;
 
-	return 0;
+
+	if (q->head == q->tail)
+	{
+		return 0;
+	}
+
+
+	int val = *(q->head);
+
+
+	q->head++;
+
+	if (q->head == q->memory_end)
+	{
+		q->head = q->memory_begin;
+	}
+
+	return val;
 }
 
 // addrにキューからnumの要素を取り出す。取り出せた個数を返す
 int dequeue_array(QUEUE* q, int* addr, int num)
 {
-	// ToDo: 先頭からnum個のデータをaddrに格納します
+	if (q == NULL || addr == NULL || num <= 0) return 0;
 
-	return 0;
+	int count = 0;
+	for (int i = 0; i < num; i++)
+	{
+
+		if (q->head == q->tail) {
+			break;
+		}
+
+
+		addr[i] = *(q->head);
+
+
+		q->head++;
+
+		if (q->head == q->memory_end) {
+			q->head = q->memory_begin;
+		}
+
+		count++;
+	}
+	// 実際に取り出せた個数を返す
+	return count;
 }
-
 // キューが空かどうかを調べる
 bool isEmpty(const QUEUE* q)
 {
