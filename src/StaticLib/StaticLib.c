@@ -58,6 +58,8 @@ bool enqueue_array(QUEUE* q, int* addr, int num){
 	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
 	// なければ失敗
 	if (q == NULL || q->memory_begin == NULL || addr == NULL) return false;
+	// 0個や負の数なら0を返す。{ NULLチェック用 }
+	if (num <= 0) return false;
 	// 追加したい分の空きがなければ失敗
 	if (countQueueableElements(q) < num) return false;
 	// キューに一つずつ追加 { 失敗したらfalse }
@@ -89,6 +91,8 @@ int dequeue_array(QUEUE* q, int* addr, int num)
 	// ToDo: 先頭からnum個のデータをaddrに格納します
 	// なければ終了
 	if (q == NULL || q->memory_begin == NULL || addr == NULL) return 0;
+	// 0個や負の数は0を返す。{ NULLチェック用 }
+	if (num <= 0) return 0;
 	// 取り出せた数をカウントする
 	int cnt = 0;
 	for (; cnt < num; cnt++) { // for文内での初期化を省略
