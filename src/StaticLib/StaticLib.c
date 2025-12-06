@@ -6,8 +6,7 @@
 
 
 // mem_size の容量でキュー用のメモリを確保する
-void initialize(QUEUE* q, size_t mem_size)
-{
+void initialize(QUEUE* q, size_t mem_size){
 	if (q == NULL) return;
 
 	q->memory_begin = (int*)malloc(mem_size);
@@ -18,8 +17,7 @@ void initialize(QUEUE* q, size_t mem_size)
 
 
 // 確保したメモリを解放する
-void finalize(QUEUE* q)
-{
+void finalize(QUEUE* q){
 	if (q == NULL) return;
 
 	free(q->memory_begin);
@@ -32,40 +30,73 @@ void finalize(QUEUE* q)
 
 
 // valの値をキューに入れる。実行の成否を返す
-bool enqueue(QUEUE* q, int val)
-{
+bool enqueue(QUEUE* q, int val){
 	// ToDo: valのデータをキューに追加します
 	// 上手くいかない場合にはfalseを返します
 	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
+	// どちらかがなければ失敗
+	if (q == NULL || q->memory_begin == NULL) return false;
 
-	return false;
+	int max_counts = getMaxCount(q);
+	if (max_counts == 0) return false;
+	// 空きがなければ失敗
+	if (countQueueableElements(q) <= 0) return false;
+	// headの位置にvalを入れる。headは次の位置へ
+	*(q->head) = val;
+	q->head++;
+	// メモリを使い切ったら先頭へ
+	if (q->head >= q->memory_end) q->head = q->memory_begin;
+	// 成功
+	return true;
 }
 
 
 // addrから始まるnum個の整数をキューに入れる。実行の成否を返す
-bool enqueue_array(QUEUE* q, int* addr, int num)
-{
+bool enqueue_array(QUEUE* q, int* addr, int num){
 	// ToDo: addrからnum個のデータをキューに追加します
 	// 上手くいかない場合にはfalseを返します
 	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
-
-	return false;
+	// なければ失敗
+	if (q == NULL || q->memory_begin == NULL || addr == NULL) return false;
+	// 追加したい分の空きがなければ失敗
+	if (countQueueableElements(q) < num) return false;
+	// キューに一つずつ追加 { 失敗したらfalse }
+	for (int i = 0; i < num; i++) if (!enqueue(q, addr[i])) return false;
+	// 成功
+	return true;
 }
 
 // キューから一つの要素を取り出す(不具合時は0を返す)
-int dequeue(QUEUE* q)
-{
+int dequeue(QUEUE* q){
 	// ToDo: 先頭のデータを返します
-
-	return 0;
+	// なければ終了
+	if (q == NULL || q->memory_begin == NULL) return 0;
+	// 空なら終了
+	if (isEmpty(q)) return 0;
+	// tailの位置の値を取り出す。tailを進める
+	int val = *(q->tail);
+	q->tail++;
+	// 末尾に達したら先頭へ
+	if (q->tail >= q->memory_end)
+		q->tail = q->memory_begin;
+	// 成功。取り出せた値を返す
+	return val;
 }
 
 // addrにキューからnumの要素を取り出す。取り出せた個数を返す
 int dequeue_array(QUEUE* q, int* addr, int num)
 {
 	// ToDo: 先頭からnum個のデータをaddrに格納します
-
-	return 0;
+	// なければ終了
+	if (q == NULL || q->memory_begin == NULL || addr == NULL) return 0;
+	// 取り出せた数をカウントする
+	int cnt = 0;
+	for (; cnt < num; cnt++) { // for文内での初期化を省略
+		if (isEmpty(q)) break;  // キューが空なら終了
+		addr[cnt] = dequeue(q); // 取り出した一つをaddr[cnt]へ格納
+	}
+	// 取り出せた個数を返す
+	return cnt;
 }
 
 // キューが空かどうかを調べる
