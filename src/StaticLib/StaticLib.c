@@ -5,6 +5,17 @@
 #include "../include/lib_func.h"
 
 
+int* next_pointer(QUEUE* q, int* ptr)
+{
+
+	ptr++;
+
+	if (ptr == q->memory_end) {
+		return q->memory_begin;
+	}
+	return ptr;
+}
+
 // mem_size の容量でキュー用のメモリを確保する
 void initialize(QUEUE* q, size_t mem_size)
 {
@@ -34,38 +45,93 @@ void finalize(QUEUE* q)
 // valの値をキューに入れる。実行の成否を返す
 bool enqueue(QUEUE* q, int val)
 {
-	// ToDo: valのデータをキューに追加します
-	// 上手くいかない場合にはfalseを返します
-	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
+	if (q == NULL) return false;
+	int* next_tail = next_pointer(q, q->tail);
 
-	return false;
+	if (next_tail == q->head) {
+		return false;
+	}
+
+	*(q->tail) = val;
+
+	q->tail = next_tail;
+	return true;
 }
 
 
 // addrから始まるnum個の整数をキューに入れる。実行の成否を返す
 bool enqueue_array(QUEUE* q, int* addr, int num)
 {
-	// ToDo: addrからnum個のデータをキューに追加します
-	// 上手くいかない場合にはfalseを返します
-	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
+	if (q == NULL || addr == NULL || num <= 0) return false;
 
-	return false;
+	int queueable = countQueueableElements(q); 
+	int current_count = countQueuedElements(q);
+
+
+	if ((long long)current_count + num > queueable) {
+		return false;
+	}
+
+
+	for (int i = 0; i < num; i++)
+	{
+
+		*(q->tail) = addr[i];
+
+		q->tail = next_pointer(q, q->tail);
+	}
+	return true;
 }
 
 // キューから一つの要素を取り出す(不具合時は0を返す)
 int dequeue(QUEUE* q)
 {
-	// ToDo: 先頭のデータを返します
+	if (q == NULL) return 0;
 
-	return 0;
+
+	if (q->head == q->tail)
+	{
+		return 0;
+	}
+
+
+	int val = *(q->head);
+
+
+	q->head++;
+
+	if (q->head == q->memory_end)
+	{
+		q->head = q->memory_begin;
+	}
+	return val;
 }
 
 // addrにキューからnumの要素を取り出す。取り出せた個数を返す
 int dequeue_array(QUEUE* q, int* addr, int num)
 {
-	// ToDo: 先頭からnum個のデータをaddrに格納します
+	if (q == NULL || addr == NULL || num <= 0) return 0;
+	int count = 0;
+	for (int i = 0; i < num; i++)
+	{
 
-	return 0;
+		if (q->head == q->tail) {
+			break;
+		}
+
+
+		addr[i] = *(q->head);
+
+
+		q->head++;
+
+		if (q->head == q->memory_end) {
+			q->head = q->memory_begin;
+		}
+
+		count++;
+	}
+	return count;
 }
 
 // キューが空かどうかを調べる
