@@ -34,39 +34,95 @@ void finalize(QUEUE* q)
 // valの値をキューに入れる。実行の成否を返す
 bool enqueue(QUEUE* q, int val)
 {
-	// ToDo: valのデータをキューに追加します
-	// 上手くいかない場合にはfalseを返します
-	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
+	if (q == NULL) return false;
 
-	return false;
+	int* next_tail = q->tail + 1;
+
+	if (next_tail == q->memory_end)
+	{
+		next_tail = q->memory_begin;
+	}
+	if (next_tail == q->head) 
+	{
+		return false;
+	}
+	*(q->tail) = val;
+	q->tail = next_tail;
+	return true;
 }
+
 
 
 // addrから始まるnum個の整数をキューに入れる。実行の成否を返す
 bool enqueue_array(QUEUE* q, int* addr, int num)
 {
-	// ToDo: addrからnum個のデータをキューに追加します
-	// 上手くいかない場合にはfalseを返します
-	// メモリを使い切ったら先頭アドレスに戻って追加して下さい
+	if (q == NULL || addr == NULL || num <= 0) return false;
 
-	return false;
+	int N = (int)(q->memory_end - q->memory_begin);
+	int head_idx = (int)(q->head - q->memory_begin);
+	int tail_idx = (int)(q->tail - q->memory_begin);
+	int used = (tail_idx - head_idx);
+
+	if (used < 0) used += N;
+
+	int free_slots = N - used - 1;
+
+	if (free_slots < num)
+	{
+		return false;
+	}
+	for (int i = 0; i < num; ++i) 
+	{
+		*(q->tail) = addr[i];
+		q->tail++;
+		if (q->tail == q->memory_end) 
+		{
+			q->tail = q->memory_begin;
+		}
+	}
+	return true;
 }
+
+
 
 // キューから一つの要素を取り出す(不具合時は0を返す)
 int dequeue(QUEUE* q)
 {
-	// ToDo: 先頭のデータを返します
+	if (q == NULL) return 0;
+	if (isEmpty(q)) return 0;
 
-	return 0;
+	int value = *(q->head);
+
+	q->head++;
+	if (q->head == q->memory_end) 
+	{
+		q->head = q->memory_begin;
+	}
+	return value;
 }
+
 
 // addrにキューからnumの要素を取り出す。取り出せた個数を返す
 int dequeue_array(QUEUE* q, int* addr, int num)
 {
-	// ToDo: 先頭からnum個のデータをaddrに格納します
+	if (q == NULL || addr == NULL || num <= 0) return 0;
 
-	return 0;
+	int count = 0;
+
+	while (!isEmpty(q) && count < num)
+	{
+		addr[count] = *(q->head);
+
+		q->head++;
+		if (q->head == q->memory_end)
+		{
+			q->head = q->memory_begin;
+		}
+		count++;
+	}
+	return count;
 }
+
 
 // キューが空かどうかを調べる
 bool isEmpty(const QUEUE* q)
